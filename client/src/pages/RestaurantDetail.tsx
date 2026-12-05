@@ -4,20 +4,17 @@ import { useAppStore } from "../store/useAppStore";
 import { PriceBadge, DistanceBadge, OpenNowBadge, CuisineBadge, TagBadge } from "../components/Badges";
 import LeafletMapView from "../components/LeafletMapView";
 import RestaurantPhoto from "../components/RestaurantPhoto";
+import { googleMapsDirections } from "../lib/googleMaps";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faHeart, faLocationArrow, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
 function osmDirectionsUrl(lat: number, lng: number): string {
   return `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=;${lat}%2C${lng}`;
 }
-function googleDirectionsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-}
-
 export default function RestaurantDetail() {
   const { id } = useParams<{ id: string }>();
   const restaurantId = Number(id);
-  const { restaurants, recommendations, favoriteSnapshots, favorites, toggleFavorite, recordSelection, currentMeal, completeCurrentMeal } = useAppStore();
+  const { restaurants, recommendations, favoriteSnapshots, favorites, toggleFavorite, recordSelection, currentMeal, completeCurrentMeal, searchOrigin } = useAppStore();
   const restaurant = [...restaurants, ...favoriteSnapshots].find((r) => r.id === restaurantId);
   const scoredRestaurant = recommendations.find((r) => r.id === restaurantId);
   const [savedMeal, setSavedMeal] = useState(false);
@@ -75,7 +72,7 @@ export default function RestaurantDetail() {
           <FontAwesomeIcon icon={faLocationArrow} />
           Navigate (OpenStreetMap)
         </a>
-        <a href={googleDirectionsUrl(restaurant.lat, restaurant.lng)} target="_blank" rel="noreferrer" className="btn btn-ghost flex-1 text-center">
+        <a href={googleMapsDirections(restaurant, searchOrigin)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="btn btn-ghost flex-1 text-center">
           Open in Google Maps
         </a>
         <Link to="/history" className="btn btn-ghost">

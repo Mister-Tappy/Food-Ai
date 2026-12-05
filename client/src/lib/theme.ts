@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 export type Theme = "light" | "dark";
 const THEME_KEY = "foodie_theme";
@@ -9,17 +9,22 @@ function getInitialTheme(): Theme {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
+let currentTheme: Theme = getInitialTheme();
+const listeners = new Set<() => void>();
+function applyTheme(theme: Theme) {
+  currentTheme = theme;
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  localStorage.setItem(THEME_KEY, theme);
+  listeners.forEach((listener) => listener());
+}
+function subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
+
 /** Applies/removes the `.dark` class on <html> that index.css's CSS variables key off of. */
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
+  const theme = useSyncExternalStore(subscribe, () => currentTheme, () => "light");
 
   return {
     theme,
-    toggleTheme: () => setTheme((t) => (t === "light" ? "dark" : "light")),
+    toggleTheme: () => applyTheme(currentTheme === "light" ? "dark" : "light"),
   };
 }

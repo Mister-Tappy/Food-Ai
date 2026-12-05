@@ -1,100 +1,40 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { useAppStore } from "../store/useAppStore";
+import { useTheme } from "../lib/theme";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faBars,
-  faBell,
-  faBowlFood,
-  faChevronDown,
-  faLocationDot,
-  faMagnifyingGlass,
-  faUser,
-  faCoins,
-} from "@fortawesome/free-solid-svg-icons";
+import { faBars, faBell, faBowlFood, faCalendarDays, faChevronDown, faCoins, faGift, faLocationDot, faMagnifyingGlass, faMoon, faSun, faUser, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
 export default function TopBar() {
-  const navigate = useNavigate();
-  const searchLabel = useAppStore((s) => s.searchLabel);
-  const coins = useAppStore((s) => s.coins);
-  const [query, setQuery] = useState("");
-
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    navigate(`/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`);
-  }
-
-  return (
-    <header className="sticky top-0 z-40 flex items-center gap-3 md:gap-4 px-4 md:px-6 py-3 bg-surface border-b border-slate-200">
-      <Link to="/" className="flex items-center gap-2 font-extrabold shrink-0 md:hidden">
-        <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs" aria-hidden="true">
-          <FontAwesomeIcon icon={faBowlFood} />
-        </span>
-        <span>EatPick</span>
-      </Link>
-
-      <button
-        type="button"
-        onClick={() => navigate("/")}
-        className="hidden md:flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 text-left shrink-0"
-        title="เปลี่ยนตำแหน่งค้นหา"
-      >
-        <FontAwesomeIcon icon={faLocationDot} className="text-muted" aria-hidden="true" />
-        <span className="leading-tight">
-          <span className="block text-[11px] text-muted">ตำแหน่งปัจจุบัน</span>
-          <span className="block text-sm font-bold truncate max-w-[140px]">{searchLabel || "เลือกตำแหน่ง"}</span>
-        </span>
-      </button>
-
-      <form onSubmit={submitSearch} className="hidden lg:flex flex-1 max-w-md">
-        <div className="flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 bg-bg w-full">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาร้านอาหาร..."
-            className="flex-1 bg-transparent text-sm outline-none min-w-0"
-            aria-label="ค้นหาร้านอาหาร"
-          />
-          <button type="submit" aria-label="ค้นหา" className="text-muted shrink-0">
-            <FontAwesomeIcon icon={faMagnifyingGlass} />
-          </button>
-        </div>
-      </form>
-
-      <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
-        <Link to="/rewards" className="hidden sm:inline-flex badge bg-primary-light text-primary-dark" aria-label={`${coins} coins`}>
-          <FontAwesomeIcon icon={faCoins} className="mr-1" />{coins}
-        </Link>
-        <Link
-          to="/search"
-          aria-label="ค้นหาร้านอาหาร"
-          className="lg:hidden w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center"
-        >
-          <FontAwesomeIcon icon={faMagnifyingGlass} />
-        </Link>
-        <button
-          type="button"
-          aria-label="การแจ้งเตือน"
-          className="relative w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center"
-        >
-          <FontAwesomeIcon icon={faBell} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-danger" aria-hidden="true" />
-        </button>
-        <Link to="/profile" className="hidden sm:flex items-center gap-1.5" aria-label="โปรไฟล์">
-          <span className="w-9 h-9 rounded-full bg-primary-light flex items-center justify-center text-sm">
-            <FontAwesomeIcon icon={faUser} />
-          </span>
-          <FontAwesomeIcon icon={faChevronDown} aria-hidden="true" className="hidden md:inline text-muted text-[10px]" />
-        </Link>
-        <Link
-          to="/profile"
-          aria-label="เมนู"
-          className="sm:hidden w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-lg"
-        >
-          <FontAwesomeIcon icon={faBars} />
-        </Link>
-      </div>
-    </header>
-  );
+  const navigate = useNavigate(); const menuRef = useRef<HTMLDivElement>(null);
+  const searchLabel = useAppStore((s) => s.searchLabel); const coins = useAppStore((s) => s.coins);
+  const currentMeal = useAppStore((s) => s.currentMeal); const missions = useAppStore((s) => s.missions);
+  const mealHistory = useAppStore((s) => s.mealHistory); const userSettings = useAppStore((s) => s.userSettings);
+  const { theme, toggleTheme } = useTheme(); const [query, setQuery] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false); const [profileOpen, setProfileOpen] = useState(false); const [notificationsRead, setNotificationsRead] = useState(false);
+  const notifications = useMemo(() => {
+    const items: Array<{ id: string; title: string; detail: string; to: string; icon: typeof faGift }> = [];
+    const completed = missions.filter((mission) => mission.status === "completed");
+    if (completed.length) items.push({ id: "mission", title: `${completed.length} mission reward ready`, detail: "Claim your coins before the daily reset.", to: "/missions", icon: faGift });
+    if (currentMeal) items.push({ id: "meal", title: "Your meal decision is ready", detail: currentMeal.meal.nameTh, to: "/result", icon: faWandMagicSparkles });
+    if (mealHistory.length) items.push({ id: "diary", title: "Food Diary is up to date", detail: "Review your latest saved meal.", to: "/diary", icon: faCalendarDays });
+    return items;
+  }, [currentMeal, mealHistory.length, missions]);
+  useEffect(() => { const close = (event: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(event.target as Node)) { setNotificationsOpen(false); setProfileOpen(false); } }; document.addEventListener("mousedown", close); return () => document.removeEventListener("mousedown", close); }, []);
+  function submitSearch(event: React.FormEvent) { event.preventDefault(); navigate(`/search${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`); }
+  const panel = { initial: { opacity: 0, y: -8, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -8, scale: 0.98 }, transition: { duration: 0.16 } };
+  return <header ref={menuRef} className="sticky top-0 z-40 flex items-center gap-3 md:gap-4 px-4 md:px-6 py-3 bg-surface/95 backdrop-blur border-b border-slate-200 shadow-[0_1px_0_rgba(0,0,0,0.02)]">
+    <Link to="/" className="flex items-center gap-2 font-extrabold shrink-0 md:hidden"><span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-xs"><FontAwesomeIcon icon={faBowlFood} /></span><span>EatPick</span></Link>
+    <button type="button" onClick={() => navigate("/")} className="hidden md:flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 text-left shrink-0 hover:bg-subtle transition" title="เปลี่ยนตำแหน่งค้นหา"><FontAwesomeIcon icon={faLocationDot} /><span className="leading-tight"><span className="block text-[11px] text-muted">ตำแหน่งปัจจุบัน</span><span className="block text-sm font-bold truncate max-w-[140px]">{searchLabel || "เลือกตำแหน่ง"}</span></span></button>
+    <form onSubmit={submitSearch} className="hidden lg:flex flex-1 max-w-md"><div className="flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 bg-bg w-full focus-within:ring-2 focus-within:ring-primary-light transition"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ค้นหาร้านอาหาร..." className="flex-1 bg-transparent text-sm outline-none min-w-0" aria-label="ค้นหาร้านอาหาร" /><button type="submit" aria-label="ค้นหา" className="text-muted"><FontAwesomeIcon icon={faMagnifyingGlass} /></button></div></form>
+    <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
+      <Link to="/rewards" className="hidden sm:inline-flex badge bg-primary-light text-primary-dark" aria-label={`${coins} coins`}><FontAwesomeIcon icon={faCoins} className="mr-1" />{coins}</Link>
+      <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} /></button>
+      <Link to="/search" aria-label="ค้นหาร้านอาหาร" className="lg:hidden w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={faMagnifyingGlass} /></Link>
+      <div className="relative"><button type="button" onClick={() => { setProfileOpen(false); setNotificationsOpen((open) => !open); setNotificationsRead(true); }} aria-label="การแจ้งเตือน" aria-expanded={notificationsOpen} className="relative w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={faBell} />{notifications.length > 0 && !notificationsRead && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-danger ring-2 ring-surface" />}</button><AnimatePresence>{notificationsOpen && <motion.div {...panel} className="absolute right-0 mt-3 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-slate-200 bg-surface shadow-hover overflow-hidden"><div className="flex items-center justify-between px-4 py-3 border-b border-slate-200"><strong>Notifications</strong><button type="button" onClick={() => setNotificationsRead(true)} className="text-xs text-primary font-bold">Mark read</button></div>{notifications.length ? notifications.map((item) => <button key={item.id} type="button" onClick={() => { setNotificationsOpen(false); navigate(item.to); }} className="w-full text-left flex gap-3 px-4 py-3 hover:bg-subtle transition border-b last:border-0 border-slate-100"><span className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center shrink-0"><FontAwesomeIcon icon={item.icon} /></span><span><strong className="block text-sm">{item.title}</strong><span className="text-xs text-muted">{item.detail}</span></span></button>) : <p className="p-5 text-center text-sm text-muted">You are all caught up.</p>}</motion.div>}</AnimatePresence></div>
+      <div className="relative hidden sm:block"><button type="button" onClick={() => { setNotificationsOpen(false); setProfileOpen((open) => !open); }} aria-expanded={profileOpen} className="flex items-center gap-1.5 rounded-full hover:bg-subtle p-1 transition" aria-label="Profile menu"><span className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center text-sm"><FontAwesomeIcon icon={faUser} /></span><FontAwesomeIcon icon={faChevronDown} className={`text-[10px] transition-transform ${profileOpen ? "rotate-180" : ""}`} /></button><AnimatePresence>{profileOpen && <motion.div {...panel} className="absolute right-0 mt-3 w-56 rounded-xl border border-slate-200 bg-surface p-2 shadow-hover"><div className="px-3 py-2"><strong className="block text-sm">{userSettings.displayName}</strong><span className="text-xs text-muted">{coins} coins collected</span></div><Link to="/profile" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><FontAwesomeIcon icon={faUser} />Profile & preferences</Link><Link to="/diary" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><FontAwesomeIcon icon={faCalendarDays} />Food diary</Link><Link to="/rewards" onClick={() => setProfileOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-subtle"><FontAwesomeIcon icon={faGift} />Rewards</Link></motion.div>}</AnimatePresence></div>
+      <Link to="/profile" aria-label="เมนู" className="sm:hidden w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={faBars} /></Link>
+    </div>
+  </header>;
 }

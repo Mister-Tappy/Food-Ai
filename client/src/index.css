@@ -67,7 +67,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-bold transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-bold transition duration-200;
   }
   .btn-primary {
     @apply bg-primary text-white shadow-soft hover:bg-primary-dark hover:shadow-hover hover:-translate-y-0.5;
@@ -79,7 +79,7 @@
     @apply bg-transparent text-primary border border-primary-light;
   }
   .card {
-    @apply bg-surface border border-slate-200 rounded-lg shadow-soft;
+    @apply bg-surface border border-slate-200 rounded-lg shadow-soft transition-shadow duration-200;
   }
   .chip {
     @apply border border-slate-200 bg-surface text-muted px-4 py-2 rounded-full text-sm font-semibold cursor-pointer transition hover:-translate-y-0.5;
@@ -101,6 +101,11 @@
 }
 .sidebar-link-active {
   @apply bg-primary-light text-primary-dark;
+}
+
+@media (max-width: 767px) {
+  .card { border-radius: 18px; }
+  .btn { min-height: 44px; }
 }
 .bg-subtle {
   background-color: var(--color-subtle);

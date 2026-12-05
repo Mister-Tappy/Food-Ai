@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAppStore } from "../store/useAppStore";
 import { localDateKey } from "../lib/gamification";
+import { googleMapsDirections } from "../lib/googleMaps";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronLeft, faChevronRight, faUtensils } from "@fortawesome/free-solid-svg-icons";
+import { faChevronLeft, faChevronRight, faMapLocationDot, faUtensils } from "@fortawesome/free-solid-svg-icons";
 
 export default function Diary() {
   const mealHistory = useAppStore((state) => state.mealHistory);
@@ -46,7 +47,7 @@ export default function Diary() {
       </section>
       <section>
         <h2 className="font-bold mb-3">{new Date(`${selectedDate}T12:00:00`).toLocaleDateString("th-TH", { dateStyle: "long" })}</h2>
-        {selected.length ? <div className="grid sm:grid-cols-2 gap-3">{selected.map((entry) => <article key={entry.id} className="card p-4"><span className="badge bg-primary-light text-primary-dark">{entry.meal.category}</span><h3 className="font-bold text-lg mt-2">{entry.meal.nameTh}</h3><p className="text-xs text-muted">{new Date(entry.completedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}</p><p className="text-sm mt-2">{entry.restaurant ? entry.restaurant.name : "Meal saved without a restaurant"}</p><Link to="/stickers" className="text-xs font-bold text-primary mt-2 inline-block">Sticker: {entry.stickerId}</Link></article>)}</div> : <div className="card p-8 text-center text-muted text-sm">No completed meal on this date.</div>}
+        {selected.length ? <div className="grid sm:grid-cols-2 gap-3">{selected.map((entry) => <article key={entry.id} className="card p-4"><span className="badge bg-primary-light text-primary-dark">{entry.meal.category}</span><h3 className="font-bold text-lg mt-2">{entry.meal.nameTh}</h3><p className="text-xs text-muted">{new Date(entry.completedAt).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}</p><p className="text-sm mt-2">{entry.restaurant ? entry.restaurant.name : "Meal saved without a restaurant"}</p><div className="flex flex-wrap items-center gap-3 mt-3">{entry.restaurant ? <a href={googleMapsDirections(entry.restaurant)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="btn btn-ghost text-xs py-2 px-3"><FontAwesomeIcon icon={faMapLocationDot} />Google Maps route</a> : <Link to="/recommendation" className="btn btn-ghost text-xs py-2 px-3">Find a restaurant</Link>}<Link to="/stickers" className="text-xs font-bold text-primary">Sticker: {entry.stickerId}</Link></div></article>)}</div> : <div className="card p-8 text-center text-muted text-sm">No completed meal on this date.</div>}
       </section>
     </div>
   );

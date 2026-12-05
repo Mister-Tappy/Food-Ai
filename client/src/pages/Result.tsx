@@ -1,11 +1,13 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAppStore } from "../store/useAppStore";
 import MealArtwork from "../components/MealArtwork";
+import { googleMapsMealRoute } from "../lib/googleMaps";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
   faHeart,
   faLocationDot,
+  faMapLocationDot,
   faShuffle,
   faThumbsDown,
 } from "@fortawesome/free-solid-svg-icons";
@@ -90,6 +92,9 @@ export default function Result() {
         <button type="button" onClick={() => navigate(searchOrigin ? "/recommendation" : "/")} className="btn btn-primary py-3">
           <FontAwesomeIcon icon={faLocationDot} />Find nearby restaurants
         </button>
+        <a href={googleMapsMealRoute(meal.nameTh, searchOrigin)} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer" className="btn btn-ghost py-3">
+          <FontAwesomeIcon icon={faMapLocationDot} />Google Maps route
+        </a>
         <button type="button" onClick={tryAnother} className="btn btn-dark py-3"><FontAwesomeIcon icon={faShuffle} />Try another</button>
         <button type="button" onClick={saveMeal} className="btn btn-ghost"><FontAwesomeIcon icon={faHeart} />Save meal</button>
         <button type="button" onClick={dislikeCurrentMeal} className="btn btn-ghost"><FontAwesomeIcon icon={faThumbsDown} />Not interested</button>

@@ -14,7 +14,7 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-around bg-surface border-t border-slate-200 px-2 py-2"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-around bg-surface/95 backdrop-blur border-t border-slate-200 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(31,26,20,0.06)]"
     >
       {ITEMS.map((item) => (
         <NavLink

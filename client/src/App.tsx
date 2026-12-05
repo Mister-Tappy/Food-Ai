@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 import BottomNav from "./components/BottomNav";
@@ -27,6 +28,7 @@ import GroupDecision from "./pages/GroupDecision";
 import { useAppStore } from "./store/useAppStore";
 
 export default function App() {
+  const location = useLocation();
   const activeTheme = useAppStore((state) => state.activeTheme);
   useEffect(() => {
     document.documentElement.dataset.rewardTheme = activeTheme;
@@ -37,6 +39,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <TopBar />
         <main className="flex-1 p-3 md:p-6 pb-24 md:pb-6 max-w-[1600px] w-full mx-auto">
+          <motion.div key={location.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: "easeOut" }}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/search" element={<Search />} />
@@ -59,6 +62,7 @@ export default function App() {
             <Route path="/admin/dataset" element={<DatasetManager />} />
             <Route path="/admin/training" element={<AITraining />} />
           </Routes>
+          </motion.div>
         </main>
       </div>
       <BottomNav />
