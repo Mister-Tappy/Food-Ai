@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { t, useLanguage } from "../lib/language";
 import { faBowlFood, faCalendarDays, faHouse, faMapLocationDot, faUser } from "@fortawesome/free-solid-svg-icons";
 
 const ITEMS = [
@@ -11,6 +12,7 @@ const ITEMS = [
 ];
 
 export default function BottomNav() {
+  const language = useLanguage();
   return (
     <nav
       aria-label="Mobile navigation"
@@ -26,7 +28,7 @@ export default function BottomNav() {
           }
         >
           <FontAwesomeIcon icon={item.icon} className="text-sm" aria-hidden="true" />
-          <span>{item.label}</span>
+          <span>{t(item.label, language)}</span>
         </NavLink>
       ))}
     </nav>

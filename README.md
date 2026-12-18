@@ -87,6 +87,8 @@ npm run dev
 ```
 
 - Frontend: http://localhost:5173
+
+For a step-by-step Windows File Explorer guide, including the optional API server and Vercel deployment, see [docs/RUN_LOCAL.md](docs/RUN_LOCAL.md).
 GitHub Pages is configured in [deploy-pages.yml](.github/workflows/deploy-pages.yml). Push to `main`, then select **GitHub Actions** as the Pages source in repository Settings → Pages. Routes use `#` URLs, so direct links and refreshes work on GitHub Pages without server-side rewrites.
 
 ## Build and test

@@ -26,10 +26,12 @@ import Rewards from "./pages/Rewards";
 import FoodChat from "./pages/FoodChat";
 import GroupDecision from "./pages/GroupDecision";
 import { useAppStore } from "./store/useAppStore";
+import { useLanguage } from "./lib/language";
 
 export default function App() {
   const location = useLocation();
   const activeTheme = useAppStore((state) => state.activeTheme);
+  useLanguage();
   useEffect(() => {
     document.documentElement.dataset.rewardTheme = activeTheme;
   }, [activeTheme]);

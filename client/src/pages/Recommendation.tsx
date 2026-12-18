@@ -5,10 +5,12 @@ import RestaurantCard from "../components/RestaurantCard";
 import LeafletMapView from "../components/LeafletMapView";
 import LocationSelector from "../components/LocationSelector";
 import MealArtwork from "../components/MealArtwork";
+import { t, useLanguage } from "../lib/language";
 
 type SortMode = "recommended" | "nearest" | "name";
 
 export default function Recommendation() {
+  const language = useLanguage();
   const {
     currentMeal,
     recommendations,
@@ -46,8 +48,8 @@ export default function Recommendation() {
       <div className="card overflow-hidden grid sm:grid-cols-[150px_1fr]">
         <MealArtwork meal={currentMeal.meal} className="h-36 sm:h-full" />
         <div className="p-4 flex items-center justify-between gap-4 flex-wrap">
-          <div><p className="text-xs text-primary font-bold uppercase">Finding real places for</p><h1 className="text-xl font-extrabold">{currentMeal.meal.nameTh}</h1><p className="text-xs text-muted">Progressive match: OSM keyword → cuisine → category → nearby compatible place</p></div>
-          <Link to="/result" className="btn btn-ghost text-sm">Change meal</Link>
+          <div><p className="text-xs text-primary font-bold uppercase">{t("Finding real places for", language)}</p><h1 className="text-xl font-extrabold">{currentMeal.meal.nameTh}</h1><p className="text-xs text-muted">{language === "th" ? "จับคู่ตามคำค้น → ประเภทอาหาร → หมวดหมู่ → ร้านใกล้เคียง" : "Progressive match: OSM keyword → cuisine → category → nearby compatible place"}</p></div>
+          <Link to="/result" className="btn btn-ghost text-sm">{t("Change meal", language)}</Link>
         </div>
       </div>
 
@@ -61,8 +63,8 @@ export default function Recommendation() {
       )}
 
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div><h2 className="font-extrabold text-lg">Nearby restaurant matches</h2><p className="text-xs text-muted">{restaurants.length} real OSM records · {sorted.length} ranked results</p></div>
-        <label className="text-sm flex items-center gap-2">Sort<select value={sort} onChange={(event) => setSort(event.target.value as SortMode)} className="border border-slate-200 rounded px-2 py-1.5 bg-surface"><option value="recommended">Recommended</option><option value="nearest">Nearest</option><option value="name">Name</option></select></label>
+        <div><h2 className="font-extrabold text-lg">{t("Nearby restaurant matches", language)}</h2><p className="text-xs text-muted">{restaurants.length} {language === "th" ? "ข้อมูลร้านจริงจาก OSM" : "real OSM records"} · {sorted.length} {language === "th" ? "ผลการจัดอันดับ" : "ranked results"}</p></div>
+        <label className="text-sm flex items-center gap-2">{t("Sort", language)}<select value={sort} onChange={(event) => setSort(event.target.value as SortMode)} className="border border-slate-200 rounded px-2 py-1.5 bg-surface"><option value="recommended">{t("Recommended", language)}</option><option value="nearest">{t("Nearest", language)}</option><option value="name">{t("Name", language)}</option></select></label>
       </div>
 
       {!searching && searchOrigin && !searchError && sorted.length === 0 && (
@@ -71,7 +73,7 @@ export default function Recommendation() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {sorted.map((restaurant, index) => (
-          <RestaurantCard key={restaurant.id} restaurant={restaurant} isFavorite={favorites.includes(restaurant.id)} onToggleFavorite={toggleFavorite} onSelect={setActiveId} ribbon={index === 0 ? "Best evidence" : undefined} />
+          <RestaurantCard key={restaurant.id} restaurant={restaurant} isFavorite={favorites.includes(restaurant.id)} onToggleFavorite={toggleFavorite} onSelect={setActiveId} ribbon={index === 0 ? t("Best evidence", language) : undefined} />
         ))}
       </div>
     </div>

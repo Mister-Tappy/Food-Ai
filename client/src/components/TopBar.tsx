@@ -3,10 +3,12 @@ import { useNavigate, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAppStore } from "../store/useAppStore";
 import { useTheme } from "../lib/theme";
+import { setLanguage, t, useLanguage } from "../lib/language";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faBell, faBowlFood, faCalendarDays, faChevronDown, faCoins, faGift, faLocationDot, faMagnifyingGlass, faMoon, faSun, faUser, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
 export default function TopBar() {
+  const language = useLanguage();
   const navigate = useNavigate(); const menuRef = useRef<HTMLDivElement>(null);
   const searchLabel = useAppStore((s) => s.searchLabel); const coins = useAppStore((s) => s.coins);
   const currentMeal = useAppStore((s) => s.currentMeal); const missions = useAppStore((s) => s.missions);
@@ -29,6 +31,7 @@ export default function TopBar() {
     <button type="button" onClick={() => navigate("/")} className="hidden md:flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 text-left shrink-0 hover:bg-subtle transition" title="เปลี่ยนตำแหน่งค้นหา"><FontAwesomeIcon icon={faLocationDot} /><span className="leading-tight"><span className="block text-[11px] text-muted">ตำแหน่งปัจจุบัน</span><span className="block text-sm font-bold truncate max-w-[140px]">{searchLabel || "เลือกตำแหน่ง"}</span></span></button>
     <form onSubmit={submitSearch} className="hidden lg:flex flex-1 max-w-md"><div className="flex items-center gap-2 border border-slate-200 rounded-full px-4 py-2 bg-bg w-full focus-within:ring-2 focus-within:ring-primary-light transition"><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ค้นหาร้านอาหาร..." className="flex-1 bg-transparent text-sm outline-none min-w-0" aria-label="ค้นหาร้านอาหาร" /><button type="submit" aria-label="ค้นหา" className="text-muted"><FontAwesomeIcon icon={faMagnifyingGlass} /></button></div></form>
     <div className="ml-auto flex items-center gap-2 sm:gap-3 shrink-0">
+      <button type="button" onClick={() => setLanguage(language === "th" ? "en" : "th")} className="h-9 rounded-full border border-slate-200 px-3 text-xs font-bold hover:bg-subtle" aria-label="Change language">{language === "th" ? "EN" : "ไทย"}</button>
       <Link to="/rewards" className="hidden sm:inline-flex badge bg-primary-light text-primary-dark" aria-label={`${coins} coins`}><FontAwesomeIcon icon={faCoins} className="mr-1" />{coins}</Link>
       <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={theme === "dark" ? faSun : faMoon} /></button>
       <Link to="/search" aria-label="ค้นหาร้านอาหาร" className="lg:hidden w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center hover:bg-subtle transition"><FontAwesomeIcon icon={faMagnifyingGlass} /></Link>

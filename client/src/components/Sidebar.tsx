@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { useTheme } from "../lib/theme";
+import { t, useLanguage } from "../lib/language";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBowlFood,
@@ -34,6 +35,7 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   const { theme, toggleTheme } = useTheme();
+  const language = useLanguage();
 
   return (
     <aside className="hidden md:flex flex-col w-[260px] shrink-0 h-screen sticky top-0 bg-surface border-r border-slate-200 p-5">
@@ -56,7 +58,7 @@ export default function Sidebar() {
             className={({ isActive }) => `sidebar-link ${isActive ? "sidebar-link-active" : ""}`}
           >
             <FontAwesomeIcon icon={item.icon} className="w-4" aria-hidden="true" />
-            {item.label}
+            {t(item.label, language)}
           </NavLink>
         ))}
       </nav>
@@ -81,7 +83,7 @@ export default function Sidebar() {
       <p className="text-[11px] text-muted">
         © {new Date().getFullYear()} EatPick
         <br />
-        All rights reserved.
+        {language === "th" ? "สงวนลิขสิทธิ์" : "All rights reserved."}
       </p>
     </aside>
   );
