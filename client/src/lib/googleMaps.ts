@@ -21,3 +21,13 @@ export function googleMapsMealRoute(mealName: string, origin?: GeoPoint | null):
   if (origin) params.set("origin", `${origin.lat},${origin.lng}`);
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
+
+export function googleMapsRestaurantRoute(restaurant: { name: string; lat: number; lng: number }, origin?: GeoPoint | null): string {
+  const params = new URLSearchParams({
+    api: "1",
+    destination: `${restaurant.name}, ${restaurant.lat},${restaurant.lng}`,
+    travelmode: "driving",
+  });
+  if (origin) params.set("origin", `${origin.lat},${origin.lng}`);
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
+}
