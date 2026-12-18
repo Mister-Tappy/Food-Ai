@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAppStore } from "../store/useAppStore";
 import { useTheme } from "../lib/theme";
-import { setLanguage, t, useLanguage } from "../lib/language";
+import { setLanguage, useLanguage } from "../lib/language";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBars, faBell, faBowlFood, faCalendarDays, faChevronDown, faCoins, faGift, faLocationDot, faMagnifyingGlass, faMoon, faSun, faUser, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
