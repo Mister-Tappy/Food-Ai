@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppStore } from "../store/useAppStore";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -9,28 +9,38 @@ const STEPS = [
   "กรองเมนูที่ไม่ผ่านเงื่อนไข",
   "คำนวณ Preference · Taste · Budget · Novelty",
   "จัดอันดับและเลือกเมนูที่เหมาะที่สุด",
+  "ค้นหาและจัดอันดับร้านอาหารใกล้เคียง",
 ];
 
 export default function Analyzing() {
   const navigate = useNavigate();
   const recommendMeal = useAppStore((state) => state.recommendMeal);
+  const searchOrigin = useAppStore((state) => state.searchOrigin);
+  const findRestaurantsForCurrentMeal = useAppStore((state) => state.findRestaurantsForCurrentMeal);
   const [doneCount, setDoneCount] = useState(0);
+  const flowRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const timers = STEPS.map((_, index) =>
-      setTimeout(() => !cancelled && setDoneCount(index + 1), 260 * (index + 1))
+      setTimeout(() => !cancelled && setDoneCount(index + 1), 350 * (index + 1))
     );
-    const result = recommendMeal(false);
-    const finalTimer = setTimeout(() => {
-      if (!cancelled) navigate(result ? "/result" : "/", { replace: true });
-    }, 1300);
+    if (!flowRef.current) {
+      flowRef.current = (async () => {
+        const result = recommendMeal(false);
+        if (result && searchOrigin) await findRestaurantsForCurrentMeal();
+        await new Promise((resolve) => setTimeout(resolve, 1750));
+        return Boolean(result);
+      })();
+    }
+    void flowRef.current.then((hasMeal) => {
+      if (!cancelled) navigate(hasMeal ? "/result" : "/", { replace: true });
+    });
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
-      clearTimeout(finalTimer);
     };
-  }, [navigate, recommendMeal]);
+  }, [navigate, recommendMeal, searchOrigin, findRestaurantsForCurrentMeal]);
 
   return (
     <div className="min-h-[70vh] flex flex-col items-center justify-center text-center gap-7 px-6" aria-live="polite">

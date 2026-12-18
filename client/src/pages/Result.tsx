@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAppStore } from "../store/useAppStore";
 import RestaurantCard from "../components/RestaurantCard";
 import { googleMapsRestaurantRoute } from "../lib/googleMaps";
@@ -19,7 +19,6 @@ export default function Result() {
     currentMeal,
     likeCurrentMeal,
     dislikeCurrentMeal,
-    recommendMeal,
     completeCurrentMeal,
     recommendations,
     favorites,
@@ -31,7 +30,9 @@ export default function Result() {
     searchError,
   } = useAppStore();
   const language = useLanguage();
+  const [evidenceIndex, setEvidenceIndex] = useState(0);
   useEffect(() => {
+    setEvidenceIndex(0);
     if (currentMeal && searchOrigin && restaurants.length === 0 && !searching) void findRestaurantsForCurrentMeal();
   }, [currentMeal?.meal.id, searchOrigin?.lat, searchOrigin?.lng]);
 
@@ -47,7 +48,7 @@ export default function Result() {
   const { meal, score } = currentMeal;
   // Recommendation already uses the same score order and labels its first card
   // “Best evidence”; reuse that exact ranked record on the meal decision page.
-  const bestEvidence = recommendations[0];
+  const bestEvidence = recommendations[evidenceIndex] ?? recommendations[0];
 
   if (searchOrigin && (searching || (restaurants.length === 0 && !searchError))) {
     return <div className="min-h-[60vh] max-w-3xl mx-auto flex flex-col items-center justify-center gap-4 text-center" role="status" aria-live="polite">
@@ -66,7 +67,11 @@ export default function Result() {
   }
 
   function tryAnother() {
-    recommendMeal(true);
+    if (recommendations.length > 1) {
+      setEvidenceIndex((index) => (index + 1) % recommendations.length);
+      return;
+    }
+    navigate("/recommendation");
   }
 
   function saveMeal() {
